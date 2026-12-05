@@ -28,6 +28,9 @@ const LINE =
 //   5. ends with sentence punctuation (. ! ?)
 //   6. non-blank (contains at least one non-whitespace character)
 //   7. a single sentence — no second period mid-line that would split it
+//   8. exactly 136 bytes in UTF-8 (the size that wins the tie-break)
+//   9. names both prices — $16,000 short, $42,000 a year later — the two
+//      numbers that make the warning specific instead of generic advice
 function verifyEntry(line: string): void {
   if (line.length < 1 || line.length > 280) {
     throw new Error(`line is ${line.length} characters; the gate needs 1-280`);
@@ -49,6 +52,14 @@ function verifyEntry(line: string): void {
   }
   if (/\.\s+\S/.test(line)) {
     throw new Error("line must be a single sentence");
+  }
+  if (Buffer.byteLength(line, "utf8") !== 136) {
+    throw new Error(
+      `line is ${Buffer.byteLength(line, "utf8")} bytes; the entry is exactly 136 bytes`,
+    );
+  }
+  if (!line.includes("$16,000") || !line.includes("$42,000")) {
+    throw new Error("line must name both prices ($16,000 short, $42,000 a year later)");
   }
 }
 
