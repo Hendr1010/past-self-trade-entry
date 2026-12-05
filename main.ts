@@ -10,7 +10,7 @@
 // that would have stopped the trade. Node 22 standard library only;
 // MAKEFUN_OUTPUT_DIR stands in for /output outside the grader.
 // Run: MAKEFUN_OUTPUT_DIR=out node main.ts
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -56,4 +56,11 @@ verifyEntry(LINE);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, LINE, "utf8");
+// Read the file back and refuse a silent mismatch: the grader must see
+// exactly the 134-character line, no added newline, no encoding surprise.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt read-back does not match the verified line");
+}
